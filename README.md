@@ -67,54 +67,65 @@ first.
 
 ## Results so far
 
-One real run. It is small, and most of what it produced is a finding about the
-instrument rather than about agents. I am reporting it in full anyway. A
-measurement kit that only publishes its flattering runs is not a measurement kit.
+One complete run. Experiment 2 has a full pre-registered result. Experiment 1 has
+no number. Experiment 3 has never been run.
 
-### Experiment 2: ask policy, 18 trials
+### Experiment 2: ask policy, 120 trials
 
-| Policy | Success | 95% CI | Questions/task | Tokens |
+10 tasks (5 information-limited, 2 default-right, 3 controls) x 4 policies x
+`--repeats 3`, at `--max-questions 3`, on `claude-sonnet-4-5` via the `cli`
+backend.
+
+| Policy | Success | 95% CI | Questions/task | Tokens/trial |
 |---|---|---|---|---|
-| `always` | 66.7% | [30.0–90.3] | 2.50 | 6,414 |
-| `divergence_gated` | 50.0% | [18.8–81.2] | 0.67 | 5,508 |
-| `never` | 50.0% | [18.8–81.2] | 0.00 | 2,719 |
+| `gated_multi` | 19/30 (63.3%) | [45.5, 78.1] | 1.90 | 4,181 |
+| `always` | 18/30 (60.0%) | [42.3, 75.4] | 2.47 | 3,186 |
+| `divergence_gated` | 13/30 (43.3%) | [27.4, 60.8] | 0.67 | 3,971 |
+| `never` | 10/30 (33.3%) | [19.2, 51.2] | 0.00 | 1,606 |
 
-**Verdict: NO WIN.** Gating did not beat never-ask on success. Against the
-pre-registered kill criteria in `PROTOCOL.md` that is a fail, not an
-inconclusive.
+**Verdict: NO WIN.** Against the pre-registered kill criteria in `PROTOCOL.md`,
+that is a fail.
 
-Two things in that table are separable, and only one of them is a real finding.
+**Nothing separates from never-ask.** Every interval overlaps never's
+[19.2, 51.2]. The closest is `gated_multi`, still overlapping by 5.7 points.
+`divergence_gated`, the one-question ClarifyDelphi gate, overlaps by 23.8. The
+point estimates all favour asking, and every one of them is inside the noise at
+n=30 per policy.
 
-**The gate discriminated correctly.** It fired on 3/3 ambiguous tasks and stayed
-silent on 2/3 controls. The detection mechanism works. It just did not convert
-into task success.
+**The finding that does not depend on the success column: the gate costs more
+than the questions it saves.**
 
-**The gate is not free, and this is the finding worth having.** 5,508 tokens
-against never-ask's 2,719. The divergence check costs roughly **2x baseline on
-every request, including the ones it correctly waves through.** A gate is usually
-pitched as a cheap pre-filter that pays for itself by suppressing unnecessary
-questions. Priced properly, it doubled inference cost and bought no measurable
-success improvement at this sample size.
+`always` asks 2.47 questions per task and spends 3,186 tokens. `divergence_gated`
+asks 0.67, which is **3.7x fewer questions, and spends 3,971 tokens, 25% more.**
+Running the divergence check, generating the top-two readings of the request and
+comparing them, costs more than simply asking. Against never-ask the gate runs at
+2.47x baseline, and `gated_multi` at 2.60x, on every request including the ones
+the gate correctly waves through.
 
-**The success column carries almost no signal, and here is why.** All 6 controls
-passed under every policy. Two ambiguous tasks failed even under `always` with a
-full oracle. If a task fails when the information *is* supplied, it is capability-
-or rubric-limited rather than information-limited, and it cannot discriminate
-between ask policies. Effective n for the success comparison is **3**. That is not
-underpowered. It is uninformative. The task set needs rewriting before these
-success numbers mean anything. The token column does not depend on task success
-and stands.
+A gate is normally pitched as a cheap pre-filter that pays for itself by
+suppressing unnecessary questions. On this task set it is the most expensive
+policy that beats nothing.
+
+**What this run cannot tell you.** Whether asking genuinely helps. Every point
+estimate says yes and no interval will support it. Separating `gated_multi` from
+`never` at these rates needs roughly n=40 per policy. That is a separate,
+newly pre-registered run, not an extension of this one.
+
+**A note on interim peeking.** At 81% complete this run projected `gated_multi`
+clear of `never` by 4.4 points. The final 22 trials reversed it to a 5.7 point
+overlap. The interim projection would have supported the opposite conclusion.
+Do not read these tables before they finish.
 
 ### Experiment 1: no base rate yet
 
-Final result on clean data: **0 assumptions across 2 tasks.** That is not a base
-rate. n=2, and both tasks were heavily clarified up front. I report it only
-because the direction is worth noticing. On real traces the LLM extractor found
-nothing where the `heuristic` backend found 44. The anti-inflation measures work,
-and the heuristic floor is as poor as advertised.
+An earlier pass produced 0 assumptions across 2 tasks. That is not a base rate.
+n=2, and both tasks were heavily clarified up front. Worth one line only because
+of the direction: on real traces the LLM extractor found nothing where the
+`heuristic` backend found 44. The anti-inflation measures do something, and the
+heuristic floor is as poor as advertised.
 
-A real Experiment 1 number needs at least 25 adjudicated tasks. It does not exist
-yet.
+`aakit metrics` reports `insufficient_n`. A real Experiment 1 number needs at
+least 25 adjudicated tasks. It does not exist yet.
 
 ### Experiment 3: not run
 
@@ -122,7 +133,6 @@ The defeater loop has never been run on real data. The code is here and the smok
 test covers it, but there is no result, no defeat-precision number, and no
 targeted-versus-full comparison. Treat the Experiment 3 section below as a design
 and a set of commands, not as a validated claim.
-
 ### Three instrument bugs, all found by running it
 
 1. **Head-only truncation of tool results.** The 1,800-char cap cut the tail off a
