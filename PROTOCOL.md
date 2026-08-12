@@ -38,6 +38,26 @@ Extraction backend + model:
 Writing down your prior is what makes it possible to notice later that you moved
 the goalposts. If you skip this step the whole exercise is worth less.
 
+### What has run so far, and what it was pre-registered against
+
+Stated here rather than quietly omitted. A repo that argues for pre-registration
+should say when it did not manage it.
+
+Two runs exist, both reported in `README.md`: Experiment 2 at 18 trials, and an
+Experiment 1 pass over 2 tasks. For both of them:
+
+- **Kill criteria: yes.** The table in the next section was written before either
+  run and has not been edited since. That is what the published write-up claims,
+  and it is the claim that matters for reading the Exp 2 verdict.
+- **Prior guesses: no.** The block above was never filled, so for those two runs
+  there is no record of what was expected before looking.
+
+Neither run is used as a headline number. Exp 2 is reported as NO WIN against a
+pre-written kill criterion, and Exp 1 is reported explicitly as *not* a base rate.
+That is the only reason the missing priors are survivable. Fill the block before
+the next run, and treat anything that comes out of an unregistered run as
+directional at best.
+
 ---
 
 ## Kill criteria, decided in advance
