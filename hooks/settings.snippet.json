@@ -1,0 +1,23 @@
+{
+  "_comment": [
+    "Merge the 'hooks' key below into ~/.claude/settings.json.",
+    "Replace /ABSOLUTE/PATH/TO with wherever you unpacked aakit.",
+    "SessionEnd fires once when a session finishes — cheap and sufficient.",
+    "Stop fires after every assistant turn; only use it if you want",
+    "near-real-time ingest and are comfortable with the token cost.",
+    "Set AAKIT_HOOK_EXTRACT=0 in your env to ingest without extracting."
+  ],
+  "hooks": {
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 /ABSOLUTE/PATH/TO/aakit/hooks/aakit_hook.py",
+            "timeout": 600
+          }
+        ]
+      }
+    ]
+  }
+}

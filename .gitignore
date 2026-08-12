@@ -1,0 +1,34 @@
+# --- Never commit: run data contains real transcripts ---
+# AAKIT_HOME defaults to ~/.aakit, but if it is ever pointed inside the repo,
+# these are the paths that would hold verbatim session transcripts, extracted
+# assumptions and adjudications. Keep them out unconditionally.
+.aakit/
+aakit-transcripts/
+runs/
+traces/
+*.db
+self_sessions.txt
+hook.log
+RUN_LOG.md
+
+# --- Marketing copy, never ships with the repo ---
+aakit-launch-pack.md
+*launch-pack*
+LAUNCH*
+
+# --- Local machine config ---
+.claude/settings.local.json
+.claude/settings.json
+
+# --- Python ---
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+
+# --- macOS ---
+.DS_Store

@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aakit"
+version = "0.1.0"
+description = "Measurement kit for agent assumption-making: base rate, ask-budget curve, defeater loop"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []          # stdlib only by design — see README
+
+[project.optional-dependencies]
+api = ["anthropic>=0.40"]  # only needed for AAKIT_BACKEND=api
+duck = ["duckdb>=1.0"]     # only needed for `aakit export`
+
+[project.scripts]
+aakit = "aakit.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["aakit*"]
