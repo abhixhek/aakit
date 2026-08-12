@@ -11,9 +11,14 @@ Three experiments, one number each:
 | 2 | Does divergence-gated asking beat never-ask and always-ask? | success × questions/task | gating doesn't beat both |
 | 3 | Is targeted retraction cheaper than starting over? | tokens at equal pass rate | targeted isn't cheaper-and-as-good |
 
-Nobody has published #1 for organic workloads. Every number in the literature
-comes from adversarially injected ambiguity, which bounds the problem from above
-by an unknown margin. That gap is the entire reason this exists.
+As far as I can find, #1 has not been published for organic workloads. The
+numbers I could locate come from adversarially injected ambiguity, which bounds
+the problem from above by an unknown margin. That gap is the reason this exists.
+If you know of a measurement on unprompted, real-workload data, open an issue.
+
+**None of the three has a publishable number yet.** One run exists, it is small,
+and most of what it produced is a finding about the instrument. See
+`Results so far` below before you read any further into the design.
 
 **This kit is designed to be able to come back negative.** If it does, that is
 the useful outcome. See `PROTOCOL.md`.
@@ -111,6 +116,13 @@ and the heuristic floor is as poor as advertised.
 A real Experiment 1 number needs at least 25 adjudicated tasks. It does not exist
 yet.
 
+### Experiment 3: not run
+
+The defeater loop has never been run on real data. The code is here and the smoke
+test covers it, but there is no result, no defeat-precision number, and no
+targeted-versus-full comparison. Treat the Experiment 3 section below as a design
+and a set of commands, not as a validated claim.
+
 ### Three instrument bugs, all found by running it
 
 1. **Head-only truncation of tool results.** The 1,800-char cap cut the tail off a
@@ -140,8 +152,9 @@ and re-read traces after any change to truncation or caps.
 Stdlib only. Python 3.10+.
 
 ```bash
-cd aakit
-pip install -e .            # or just: export PATH, python -m aakit.cli
+git clone https://github.com/abhixhek/aakit && cd aakit
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e .
 aakit init                  # creates ~/.aakit
 aakit status
 ```
@@ -220,15 +233,23 @@ aakit ab --tasks tasks/dataeng_ambiguity.jsonl --repeats 3 --max-questions 3
 aakit metrics
 ```
 
-Three policies over the same underspecified tasks:
+Four policies over the same underspecified tasks:
 
 - **never**: answer immediately, assume the rest
 - **always**: ask up to `--max-questions` first
 - **divergence_gated**: ask exactly one question, and only when the top-two
   readings of the request produce materially different artifacts
+- **gated_multi**: the same gate, but the same budget as `always`
 
-The third is the ClarifyDelphi criterion. A good question is one whose answer
-changes what you do.
+`divergence_gated` is the ClarifyDelphi criterion. A good question is one whose
+answer changes what you do.
+
+`gated_multi` exists because `divergence_gated` confounds two things. It asks one
+question where `always` asks three, so when it loses you cannot tell whether the
+gate picked the wrong moment or simply ran out of budget. Running both separates
+discrimination from budget, and on a spec hiding several independent facts that
+distinction is the whole result. Report all four or the comparison is not
+interpretable.
 
 Fairness details that matter, because this comparison is trivial to rig:
 
